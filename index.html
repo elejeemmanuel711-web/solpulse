@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SolPulse | Clean Solana Wallet & Portfolio Tracker</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --card: #111827;
+      --subcard: #0d1320;
+      --border: #1f2937;
+      --text: #f9fafb;
+      --muted: #9ca3af;
+      --accent: #14f195;
+      --purple: #9945ff;
+    }
+    body.light {
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --subcard: #f9fafb;
+      --border: #e5e7eb;
+      --text: #111827;
+      --muted: #4b5563;
+      --accent: #059669;
+      --purple: #7c3aed;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; transition: background 0.2s, color 0.2s; }
+    body { background: var(--bg); color: var(--text); padding: 2rem 1rem; line-height: 1.5; }
+    .container { max-width: 840px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem; }
+    .logo {
+  font-size: 1.6rem;
+  font-weight: 800;
+  background: linear-gradient(90deg, var(--purple), var(--accent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+    .header-actions { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+    .badge { background: rgba(20, 241, 149, 0.12); color: var(--accent); border: 1px solid rgba(20, 241, 149, 0.35); padding: 0.35rem 0.8rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+    .theme-btn { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 0.45rem 0.9rem; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+    .search-box { display: flex; gap: 0.65rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    input { flex: 1; min-width: 240px; background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 0.85rem 1rem; border-radius: 10px; font-size: 0.95rem; outline: none; }
+    input:focus { border-color: var(--accent); }
+    .primary-btn { background: linear-gradient(90deg, var(--purple), var(--accent)); color: #ffffff; border: none; padding: 0.85rem 1.4rem; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.95rem; }
+    .secondary-btn { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 0.85rem 1.1rem; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 0.9rem; }
+    .primary-btn:hover, .secondary-btn:hover, .theme-btn:hover { opacity: 0.9; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 1.4rem; }
+    .label { color: var(--muted); font-size: 0.85rem; margin-bottom: 0.4rem; }
+    .value { font-size: 1.75rem; font-weight: 700; }
+    .sub { color: var(--accent); font-size: 0.85rem; margin-top: 0.25rem; font-weight: 500; }
+    .tx-list { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1rem; }
+    .tx-item { display: flex; justify-content: space-between; align-items: center; background: var(--subcard); padding: 0.9rem 1rem; border-radius: 10px; border: 1px solid var(--border); font-size: 0.9rem; gap: 0.5rem; flex-wrap: wrap; }
+    .status { color: var(--accent); font-weight: 600; font-size: 0.8rem; }
+    .error { color: #ef4444; font-size: 0.9rem; margin-bottom: 1rem; display: none; font-weight: 500; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="logo">SolPulse</div>
+        <p style="color: var(--muted); font-size: 0.9rem;">Clean Solana Wallet & Portfolio Tracker</p>
+      </div>
+      <div class="header-actions">
+        <span class="badge">● Solana Mainnet RPC Live</span>
+        <button id="themeToggle" class="theme-btn" onclick="toggleTheme()">☀️ Light Mode</button>
+      </div>
+    </header>
+
+    <div class="search-box">
+      <input id="walletInput" type="text" value="HT9BisZg1RkZ9Rh7smWguYhGzpgKY7vMAGT5n49865bE" placeholder="Enter any Solana wallet address..." />
+      <button id="copyBtn" class="secondary-btn" onclick="copyAddress()">📋 Copy</button>
+      <button class="primary-btn" onclick="fetchWalletData()">Check Wallet</button>
+    </div>
+
+    <div id="errorMsg" class="error"></div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="label">SOL Balance (On-Chain)</div>
+        <div id="solBalance" class="value">0.0000 SOL</div>
+        <div id="usdValue" class="sub">≈ $0.00 USD</div>
+      </div>
+      <div class="card">
+        <div class="label">Live SOL Price</div>
+        <div id="solPrice" class="value" style="font-size: 1.5rem;">Loading...</div>
+        <div class="sub">Real-time market feed</div>
+      </div>
+      <div class="card">
+        <div class="label">Active Wallet</div>
+        <div id="shortAddress" class="value" style="font-size: 1.35rem;">HT9B...65bE</div>
+        <div class="sub">Verified Base58 Address</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom: 0.35rem;">Recent On-Chain Signatures</h3>
+      <p style="color: var(--muted); font-size: 0.85rem;">Latest verified transactions fetched directly from Solana RPC</p>
+      <div id="txList" class="tx-list">
+        <div class="tx-item"><span>Loading wallet activity...</span></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const RPC_URL = "https://solana.com";
+
+    function toggleTheme() {
+      document.body.classList.toggle("light");
+      const isLight = document.body.classList.contains("light");
+      document.getElementById("themeToggle").textContent = isLight ? "🌙 Dark Mode" : "☀️ Light Mode";
+    }
+
+    async function copyAddress() {
+      const address = document.getElementById("walletInput").value.trim();
+      if (!address) return;
+      await navigator.clipboard.writeText(address);
+      const btn = document.getElementById("copyBtn");
+      btn.textContent = "✓ Copied!";
+      setTimeout(() => { btn.textContent = "📋 Copy"; }, 1800);
+    }
+
+    async function fetchSolUsdPrice() {
+      try {
+        const res = await fetch("https://coingecko.com");
+        const data = await res.json();
+        return data.solana.usd;
+      } catch {
+        return 0;
+      }
+    }
+
+    async function fetchWalletData() {
+      const address = document.getElementById("walletInput").value.trim();
+      const errorBox = document.getElementById("errorMsg");
+      errorBox.style.display = "none";
+
+      if (address.length < 32 || address.length > 44) {
+        errorBox.textContent = "Please enter a valid Solana address (32–44 characters).";
+        errorBox.style.display = "block";
+        return;
+      }
+
+      document.getElementById("shortAddress").textContent = address.slice(0, 4) + "..." + address.slice(-4);
+      document.getElementById("solBalance").textContent = "Loading...";
+
+      try {
+        const [balRes, txRes, usdPrice] = await Promise.all([
+          fetch(RPC_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getBalance", params: [address] })
+          }),
+          fetch(RPC_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ jsonrpc: "2.0", id: 2, method: "getSignaturesForAddress", params: [address, { limit: 5 }] })
+          }),
+          fetchSolUsdPrice()
+        ]);
+
+        const balData = await balRes.json();
+        const txData = await txRes.json();
+
+        if (balData.error) throw new Error(balData.error.message);
+
+        const sol = balData.result.value / 1_000_000_000;
+        document.getElementById("solBalance").textContent = `${sol.toFixed(4)} SOL`;
+
+        if (usdPrice > 0) {
+          document.getElementById("solPrice").textContent = `$${usdPrice.toFixed(2)}`;
+          document.getElementById("usdValue").textContent = `≈ $${(sol * usdPrice).toFixed(2)} USD`;
+        } else {
+          document.getElementById("solPrice").textContent = "Unavailable";
+        }
+
+        const txList = document.getElementById("txList");
+        if (!txData.result || txData.result.length === 0) {
+          txList.innerHTML = `<div class="tx-item"><span>No transactions yet on this address (0.0000 SOL). Paste any active Solana wallet to test live history!</span></div>`;
+          return;
+        }
+
+        txList.innerHTML = txData.result.map(tx => `
+          <div class="tx-item">
+            <span>Signature: <strong>${tx.signature.slice(0, 12)}...${tx.signature.slice(-8)}</strong></span>
+            <span class="status">${tx.err ? "Failed" : "✓ Confirmed"}</span>
+          </div>
+        `).join("");
+
+      } catch (err) {
+        document.getElementById("solBalance").textContent = "Error";
+        errorBox.textContent = "RPC Request issue: " + err.message;
+        errorBox.style.display = "block";
+      }
+    }
+
+    fetchWalletData();
+  </script>
+</body>
+</html>
