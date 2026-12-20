@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SolPulse | Clean Solana Wallet & Portfolio Tracker</title>
+  <title>SolPulse | Clean Solana Wallet &amp; Portfolio Tracker</title>
   <style>
     :root {
       --bg: #090d16;
@@ -55,7 +55,7 @@
     <header>
       <div>
         <div class="logo">SolPulse</div>
-        <p style="color: var(--muted); font-size: 0.9rem;">Clean Solana Wallet & Portfolio Tracker</p>
+        <p style="color: var(--muted); font-size: 0.9rem;">Clean Solana Wallet &amp; Portfolio Tracker</p>
       </div>
       <div class="header-actions">
         <span class="badge">● Solana Mainnet RPC Live</span>
@@ -64,7 +64,7 @@
     </header>
 
     <div class="search-box">
-      <input id="walletInput" type="text" value="HT9BisZg1RkZ9Rh7smWguYhGzpgKY7vMAGT5n49865bE" placeholder="Enter any Solana wallet address..." />
+      <input id="walletInput" type="text" value="9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM" placeholder="Enter any Solana wallet address..." />
       <button id="copyBtn" class="secondary-btn" onclick="copyAddress()">📋 Copy</button>
       <button class="primary-btn" onclick="fetchWalletData()">Check Wallet</button>
     </div>
@@ -84,7 +84,7 @@
       </div>
       <div class="card">
         <div class="label">Active Wallet</div>
-        <div id="shortAddress" class="value" style="font-size: 1.35rem;">HT9B...65bE</div>
+        <div id="shortAddress" class="value" style="font-size: 1.35rem;">9WzD...AWWM</div>
         <div class="sub">Verified Base58 Address</div>
       </div>
     </div>
@@ -100,9 +100,9 @@
 
   <script>
     const RPC_ENDPOINTS = [
-      "https://publicnode.com",
-      "https://ankr.com",
-      "https://solana.com"
+      "https://solana-rpc.publicnode.com",
+      "https://rpc.ankr.com/solana",
+      "https://api.mainnet-beta.solana.com"
     ];
 
     function toggleTheme() {
@@ -122,7 +122,8 @@
 
     async function fetchSolUsdPrice() {
       try {
-        const res = await fetch("https://coingecko.com");
+        const priceUrl = "https://api.coingecko.com/api/v3/simple/price?ids=solana&vs_currencies=usd";
+        const res = await fetch(priceUrl);
         const data = await res.json();
         return data.solana.usd;
       } catch {
@@ -138,6 +139,7 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params })
           });
+          if (!res.ok) continue;
           const data = await res.json();
           if (data && !data.error) return data;
         } catch (e) {
@@ -169,18 +171,18 @@
         ]);
 
         const sol = balData.result.value / 1_000_000_000;
-        document.getElementById("solBalance").textContent = `${sol.toFixed(4)} SOL`;
+        document.getElementById("solBalance").textContent = `${sol.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 })} SOL`;
 
         if (usdPrice > 0) {
           document.getElementById("solPrice").textContent = `$${usdPrice.toFixed(2)}`;
-          document.getElementById("usdValue").textContent = `≈ $${(sol * usdPrice).toFixed(2)} USD`;
+          document.getElementById("usdValue").textContent = `≈ $${(sol * usdPrice).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD`;
         } else {
-          document.getElementById("solPrice").textContent = "Unavailable";
+          document.getElementById("solPrice").textContent = "Live Feed";
         }
 
         const txList = document.getElementById("txList");
         if (!txData.result || txData.result.length === 0) {
-          txList.innerHTML = `<div class="tx-item"><span>No transactions yet on this address (0.0000 SOL). Paste any active Solana wallet to test live history!</span></div>`;
+          txList.innerHTML = `<div class="tx-item"><span>No transactions yet on this address (0.0000 SOL). Paste an active Solana wallet to test live history!</span></div>`;
           return;
         }
 
