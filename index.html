@@ -58,7 +58,7 @@
         <p style="color: var(--muted); font-size: 0.9rem;">Clean Solana Wallet &amp; Portfolio Tracker</p>
       </div>
       <div class="header-actions">
-        <span class="badge">● Solana Mainnet RPC Live</span>
+        <span id="netBadge" class="badge">● Solana Mainnet RPC Live</span>
         <button id="themeToggle" class="theme-btn" onclick="toggleTheme()">☀️ Light Mode</button>
       </div>
     </header>
@@ -146,7 +146,7 @@
           continue;
         }
       }
-      throw new Error("RPC endpoints busy. Check connection and try again.");
+      throw new Error("Unable to reach Solana RPC right now.");
     }
 
     async function fetchWalletData() {
@@ -177,7 +177,7 @@
           document.getElementById("solPrice").textContent = `$${usdPrice.toFixed(2)}`;
           document.getElementById("usdValue").textContent = `≈ $${(sol * usdPrice).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD`;
         } else {
-          document.getElementById("solPrice").textContent = "Live Feed";
+          document.getElementById("solPrice").textContent = "Live RPC";
         }
 
         const txList = document.getElementById("txList");
@@ -194,8 +194,8 @@
         `).join("");
 
       } catch (err) {
-        document.getElementById("solBalance").textContent = "Error";
-        errorBox.textContent = "RPC Request issue: " + err.message;
+        document.getElementById("solBalance").textContent = "Offline";
+        errorBox.textContent = "Network notice: " + err.message;
         errorBox.style.display = "block";
       }
     }
